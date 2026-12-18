@@ -1,0 +1,46 @@
+---
+import TelaApp from "./TelaApp.astro";
+
+// Só o que existe hoje no produto (branch main).
+const registros = [
+  { titulo: "Histórico das conferências", texto: "Todas as entregas e notas conferidas da obra, com o resultado de cada uma.", icone: "M4 6h16M4 12h16M4 18h10" },
+  { titulo: "Fotos como evidência", texto: "Carga, nota e etiqueta fotografadas no recebimento, cada arquivo com seu código de verificação (hash).", icone: "M4 8h3l2-3h6l2 3h3v11H4V8Zm8 9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" },
+  { titulo: "Divergências identificadas", texto: "O que não bateu, em qual linha do pedido e por quê, com o motivo escrito pelo sistema.", icone: "M12 9v4m0 4h.01M10.3 3.9 2.6 17.4A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.6L13.7 3.9a2 2 0 0 0-3.4 0Z" },
+  { titulo: "Responsáveis pelas conferências", texto: "Quem contou, quem aceitou ou recusou a divergência e a justificativa de cada decisão.", icone: "M16 19v-1a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v1m8-11a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm8 11v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" },
+  { titulo: "Data e horário dos registros", texto: "Cada entrega, foto, conciliação e decisão tem data e hora gravadas pelo sistema.", icone: "M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" },
+  { titulo: "Relatórios e documentação", texto: "Laudo da conferência e dossiê do pedido em PDF, e relatório semanal por e-mail para a gestão.", icone: "M7 3h7l5 5v13H7V3Zm7 0v5h5M10 13h6M10 17h6" },
+];
+---
+<section id="auditoria" class="bg-slate-100 text-slate-900 border-y-2 border-black scroll-mt-16">
+  <div class="mx-auto max-w-6xl px-4 py-16 md:py-24">
+    <p data-revelar class="text-xs font-extrabold uppercase tracking-wider text-aco-escuro">Auditoria e rastreabilidade</p>
+    <h2 data-revelar class="mt-3 max-w-3xl text-3xl sm:text-5xl font-black tracking-tight leading-tight">
+      Cada recebimento deixa um registro que pode ser auditado.
+    </h2>
+    <p data-revelar class="mt-4 max-w-2xl text-lg text-slate-700">
+      Quando surge a pergunta "quem recebeu isso, e por que aceitou?", a resposta já está registrada.
+      Engenharia, compras e auditoria consultam o mesmo histórico.
+    </p>
+
+    <div class="mt-10 grid gap-12 lg:grid-cols-[1.3fr_1fr] lg:items-center">
+      <ul class="grid gap-4 sm:grid-cols-2">
+        {registros.map((r) => (
+          <li data-revelar class="rounded-xl border-2 border-black bg-white p-5 shadow-[4px_4px_0_#000]">
+            <svg class="h-7 w-7 text-aco-escuro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={r.icone} /></svg>
+            <h3 class="mt-3 text-lg font-black leading-tight">{r.titulo}</h3>
+            <p class="mt-1 text-sm text-slate-700">{r.texto}</p>
+          </li>
+        ))}
+      </ul>
+
+      <div data-revelar class="text-slate-700">
+        <TelaApp
+          src="/telas/app-dossie.webp"
+          alt="Tela do dossiê do pedido no aplicativo SteelSpy: três evidências fotográficas com data, hora e hash do arquivo, e o saldo recebido por linha do pedido."
+          legenda="Tela real do aplicativo, com dados de demonstração: dossiê do pedido com as evidências e o saldo por linha."
+        />
+      </div>
+    </div>
+  </div>
+</section>

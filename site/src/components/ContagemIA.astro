@@ -1,0 +1,136 @@
+---
+// Ilustração da análise de imagem: vista frontal de um feixe (pontas das barras).
+// Cada ponta ganha uma marcação; duas ficam âmbar (incerteza -> revisão humana).
+// É uma ILUSTRAÇÃO: a contagem por foto está em validação e não está no produto publicado.
+const linhasFeixe = 6;
+const raio = 13;
+const passoX = 32;
+const passoY = 28;
+const barras: { x: number; y: number; revisar: boolean }[] = [];
+for (let r = 0; r < linhasFeixe; r++) {
+  const colunas = r % 2 === 0 ? 9 : 8;
+  const x0 = r % 2 === 0 ? 32 : 48;
+  for (let c = 0; c < colunas; c++) {
+    barras.push({ x: x0 + c * passoX, y: 52 + r * passoY, revisar: false });
+  }
+}
+barras[12].revisar = true;
+barras[40].revisar = true;
+const marcadas = barras.length; // 51
+const revisar = barras.filter((b) => b.revisar).length;
+
+type Situacao = "disponivel" | "validacao" | "desenvolvimento";
+const SELOS: Record<Situacao, { rotulo: string; classe: string }> = {
+  disponivel: { rotulo: "Disponível", classe: "bg-verde text-white" },
+  validacao: { rotulo: "Em validação", classe: "bg-amarelo text-black" },
+  desenvolvimento: { rotulo: "Em desenvolvimento", classe: "bg-slate-300 text-slate-800" },
+};
+
+const capacidades: { titulo: string; texto: string; situacao: Situacao }[] = [
+  {
+    titulo: "Leitura do documento fiscal",
+    texto: "A NF-e é buscada pela chave de acesso e os itens da nota entram no sistema sem digitação.",
+    situacao: "disponivel",
+  },
+  {
+    titulo: "Comparação das informações",
+    texto: "Pedido, nota e contagem do portão comparados linha a linha: quantidade, bitola (tolerância de 0,5 mm), marca e peso faturado.",
+    situacao: "disponivel",
+  },
+  {
+    titulo: "Revisão humana quando há incerteza",
+    texto: "Quando o sistema não consegue decidir sozinho, ele para e pede a decisão de uma pessoa, que fica registrada.",
+    situacao: "disponivel",
+  },
+  {
+    titulo: "Análise de imagens e contagem de barras",
+    texto: "A visão computacional marca as pontas das barras na foto do feixe. O responsável confere e confirma a contagem antes de ela valer.",
+    situacao: "validacao",
+  },
+  {
+    titulo: "Classificação por especificação na foto",
+    texto: "Identificar a bitola pela imagem e estender a análise a outros materiais.",
+    situacao: "desenvolvimento",
+  },
+];
+---
+<section id="ia" data-contagem class="bg-slate-100 text-slate-900 border-y-2 border-black scroll-mt-16">
+  <div class="mx-auto max-w-6xl px-4 py-16 md:py-24">
+    <p data-revelar class="text-xs font-extrabold uppercase tracking-wider text-aco-escuro">Inteligência artificial aplicada</p>
+    <h2 data-revelar class="mt-3 max-w-3xl text-3xl sm:text-5xl font-black tracking-tight leading-tight">
+      Inteligência artificial trabalhando no recebimento da sua obra.
+    </h2>
+    <p data-revelar class="mt-4 max-w-2xl text-lg text-slate-700">
+      A tecnologia faz o trabalho repetitivo: ler, comparar e apontar o que não bate. A decisão continua com
+      quem conhece a obra. Abaixo, o que já está disponível e o que ainda está sendo validado.
+    </p>
+
+    <div class="mt-10 grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-start">
+      <ul class="grid gap-3">
+        {capacidades.map((c) => (
+          <li data-revelar class="rounded-xl border-2 border-black bg-white p-4 shadow-[4px_4px_0_#000]">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-lg font-black leading-tight">{c.titulo}</h3>
+              <span class={`rounded-full border-2 border-black px-2.5 py-0.5 text-xs font-extrabold ${SELOS[c.situacao].classe}`}>
+                {SELOS[c.situacao].rotulo}
+              </span>
+            </div>
+            <p class="mt-1 text-slate-700">{c.texto}</p>
+          </li>
+        ))}
+      </ul>
+
+      <div class="mx-auto w-full max-w-lg">
+        <div data-foto data-revelar class="overflow-hidden rounded-2xl border-2 border-black bg-noite shadow-[6px_6px_0_#000]">
+          <div class="flex items-center justify-between border-b-2 border-black px-4 py-2 text-xs font-bold text-slate-300">
+            <span>Análise da foto do feixe</span>
+            <span class="rounded-full bg-amarelo px-2 py-0.5 font-extrabold text-black">Em validação</span>
+          </div>
+          <svg viewBox="0 0 320 236" class="block w-full h-auto" role="img"
+               aria-label={`Ilustração: ${marcadas} pontas de barra marcadas na foto, ${revisar} delas em âmbar para revisão humana`}>
+            <defs>
+              <radialGradient id="ponta" cx="40%" cy="35%" r="70%">
+                <stop offset="0%" stop-color="#9aa3ad" />
+                <stop offset="60%" stop-color="#5b636c" />
+                <stop offset="100%" stop-color="#2b3036" />
+              </radialGradient>
+              <linearGradient id="fundo" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1e2733" />
+                <stop offset="100%" stop-color="#0f141b" />
+              </linearGradient>
+            </defs>
+            <rect width="320" height="236" fill="url(#fundo)" />
+            {barras.map((b) => (
+              <circle cx={b.x} cy={b.y} r={raio} fill="url(#ponta)" stroke="#11161c" stroke-width="2" />
+            ))}
+            {barras.map((b) => (
+              <rect data-caixa data-x={b.x}
+                x={b.x - raio - 2} y={b.y - raio - 2} width={(raio + 2) * 2} height={(raio + 2) * 2} rx="3"
+                fill={b.revisar ? "rgba(234,179,8,0.18)" : "rgba(22,163,74,0.14)"}
+                stroke={b.revisar ? "#eab308" : "#22c55e"} stroke-width="2" />
+            ))}
+            <rect data-varredura x="-6" y="0" width="6" height="236" fill="#ff6a13" opacity="0" />
+          </svg>
+          <div class="grid grid-cols-2 border-t-2 border-black text-center">
+            <div class="border-r-2 border-black px-3 py-3">
+              <p class="text-[0.7rem] font-bold uppercase tracking-wider text-slate-400">Pontas marcadas</p>
+              <p class="num text-3xl font-black text-white" data-contador-ia>{marcadas}</p>
+            </div>
+            <div class="px-3 py-3">
+              <p class="text-[0.7rem] font-bold uppercase tracking-wider text-slate-400">Para revisão</p>
+              <p class="num text-3xl font-black text-amarelo">{revisar}</p>
+            </div>
+          </div>
+        </div>
+        <div data-resultado class="mt-4 rounded-xl border-2 border-black bg-white p-4 shadow-[4px_4px_0_#000]">
+          <p class="font-black">A contagem só vale depois que o responsável confirma.</p>
+          <p class="mt-1 text-sm text-slate-600">
+            Ilustração do funcionamento. Na medição interna, em 150 fotos de um conjunto público que o modelo não
+            tinha visto, o erro médio ficou em 2,3% para feixes de 51 a 150 barras. O próximo passo é validar com
+            feixes reais em obras brasileiras.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

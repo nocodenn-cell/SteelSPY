@@ -1,0 +1,85 @@
+---
+import IconeChat from "./IconeChat.astro";
+import { linkWhatsApp, MASSA_LINEAR, PRECO_ACO_KG } from "../config";
+
+// Todos os números saem das constantes, para a conta ser conferível.
+const reducaoBitola = Math.round((1 - MASSA_LINEAR["10"] / MASSA_LINEAR["12.5"]) * 100); // 36
+const divergencia = 0.03;
+const porCaminhao = Math.round(14_000 * divergencia * PRECO_ACO_KG); // 2.940
+const porObra = Math.round(120_000 * divergencia * PRECO_ACO_KG); // 25.200
+const brl = (v: number) => v.toLocaleString("pt-BR");
+const kg = (v: number) => v.toLocaleString("pt-BR", { minimumFractionDigits: 3 });
+
+const contadores = [
+  { prefixo: "−", alvo: reducaoBitola, sufixo: "%", texto: "de aço por metro quando chega Ø10 no lugar do Ø12,5 pedido" },
+  { prefixo: "R$ ", alvo: porCaminhao, sufixo: "", texto: "perdidos num caminhão de 14 t entregue com 3% a menos de peso" },
+  { prefixo: "R$ ", alvo: porObra, sufixo: "", texto: "numa obra que compra 120 t de aço com a mesma divergência" },
+];
+---
+<section id="simulador" class="bg-aco text-black border-y-2 border-black scroll-mt-16">
+  <div class="mx-auto max-w-6xl px-4 py-16 md:py-24">
+    <p data-revelar class="text-xs font-extrabold uppercase tracking-wider">Simulador financeiro</p>
+    <h2 data-revelar class="mt-3 max-w-3xl text-3xl sm:text-5xl font-black tracking-tight leading-tight">
+      Quanto sua construtora pode perder com divergências no recebimento?
+    </h2>
+    <p data-revelar class="mt-4 max-w-2xl text-lg font-semibold text-black/80">
+      Os valores abaixo são simulações com premissas declaradas, não resultados de clientes.
+      Use a calculadora com os números da sua obra.
+    </p>
+
+    <p data-revelar class="mt-10 text-xs font-extrabold uppercase tracking-wider">Exemplos simulados</p>
+    <div class="mt-3 grid gap-4 md:grid-cols-3">
+      {contadores.map((c) => (
+        <div data-revelar class="rounded-2xl border-2 border-black bg-white p-6 shadow-[6px_6px_0_#000]">
+          <p class="num text-4xl sm:text-5xl font-black tracking-tight whitespace-nowrap">
+            {c.prefixo}<span data-contador data-alvo={c.alvo}>{brl(c.alvo)}</span>{c.sufixo}
+          </p>
+          <p class="mt-3 font-semibold text-slate-700">{c.texto}</p>
+        </div>
+      ))}
+    </div>
+    <div data-revelar class="mt-6 rounded-xl border-2 border-black bg-white/90 p-5">
+      <h3 class="text-sm font-extrabold uppercase tracking-wider">Premissas da simulação</h3>
+      <ul class="mt-2 grid gap-1 text-sm font-semibold text-slate-800 md:grid-cols-2 md:gap-x-8">
+        <li>• Preço de referência do aço: R$ {PRECO_ACO_KG.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}/kg (não é cotação).</li>
+        <li>• Massa linear nominal do CA-50 (NBR 7480): Ø10 = {kg(MASSA_LINEAR["10"])} kg/m; Ø12,5 = {kg(MASSA_LINEAR["12.5"])} kg/m.</li>
+        <li>• A divergência de peso é aplicada sobre todo o aço comprado.</li>
+        <li>• Não inclui frete de reposição, atraso de obra nem retrabalho.</li>
+      </ul>
+    </div>
+
+    <!-- Calculadora -->
+    <form data-calc data-revelar class="mt-12 grid gap-8 rounded-2xl border-2 border-black bg-noite p-6 text-white shadow-[6px_6px_0_#000] md:grid-cols-2 md:p-8"
+          onsubmit="return false">
+      <div class="grid gap-6">
+        <h3 class="text-2xl font-black">Faça a conta da sua obra</h3>
+        <label class="grid gap-1">
+          <span class="flex justify-between font-bold">Aço comprado na obra <output class="num text-aco" data-saida="toneladas">120 t</output></span>
+          <input type="range" name="toneladas" min="10" max="1000" step="10" value="120" />
+        </label>
+        <label class="grid gap-1">
+          <span class="flex justify-between font-bold">Preço do aço <output class="num text-aco" data-saida="preco">R$ 7,00/kg</output></span>
+          <input type="range" name="preco" min="4" max="12" step="0.1" value={PRECO_ACO_KG} />
+        </label>
+        <label class="grid gap-1">
+          <span class="flex justify-between font-bold">Divergência de peso na entrega <output class="num text-aco" data-saida="divergencia">3%</output></span>
+          <input type="range" name="divergencia" min="0.5" max="10" step="0.5" value="3" />
+        </label>
+      </div>
+      <div class="flex flex-col justify-between gap-6 rounded-xl border-2 border-slate-700 bg-slate-900 p-6">
+        <div>
+          <p class="text-sm font-bold uppercase tracking-wider text-slate-400">Valor em risco na simulação</p>
+          <p class="num mt-1 text-5xl sm:text-6xl font-black text-aco" data-saida="perda" aria-live="polite">R$ {brl(porObra)}</p>
+          <p class="mt-3 text-slate-300">
+            São <b class="num text-white" data-saida="kg">3.600 kg</b> de aço pagos e não entregues.
+          </p>
+        </div>
+        <a data-cta-calc href={linkWhatsApp()} target="_blank" rel="noopener" class="btn btn-primario text-lg">
+          <IconeChat />
+          Agendar demonstração
+        </a>
+        <p class="-mt-3 text-xs font-semibold text-slate-400">Simulação com as premissas acima. Não é resultado de cliente.</p>
+      </div>
+    </form>
+  </div>
+</section>

@@ -1,0 +1,8 @@
+---
+// Ícone genérico de conversa (não usa a marca do WhatsApp).
+interface Props { classe?: string }
+const { classe = "w-5 h-5" } = Astro.props;
+---
+<svg class={classe} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5Z" />
+</svg>

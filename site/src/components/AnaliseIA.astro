@@ -1,0 +1,155 @@
+---
+// "Vídeo" da análise de cargas de vergalhão, com fotos reais e as marcações das pontas.
+// Animado por src/scripts/animacoes.ts → videoAnalise(). Sem JS ou com "reduzir movimento",
+// mostra o último clipe no quadro final (todas as barras marcadas e o resultado).
+//
+// Fotos: conjunto público MACO, Rebar/HBB (Huang et al., Zenodo, doi:10.5281/zenodo.17165968),
+// licença CC BY 4.0. São fotos do conjunto de teste em que o detector em validação contou
+// exatamente o número real de barras; as caixas desenhadas são as marcações de referência
+// do conjunto. Pedido e nota fiscal são simulados.
+import clipes from "../data/analise.json";
+import { MASSA_LINEAR, PRECO_ACO_KG } from "../config";
+
+const COMPRIMENTO_M = 12;
+const fmt = (n: number, casas = 0) =>
+  n.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
+const bitolaTxt = (b: number) => `Ø${fmt(b, Number.isInteger(b) ? 0 : 1)}`;
+
+const dados = clipes.map((c) => {
+  const faltam = c.nota - c.contado;
+  const massa = MASSA_LINEAR[c.bitola as keyof typeof MASSA_LINEAR];
+  const valor = Math.round(faltam * COMPRIMENTO_M * massa * PRECO_ACO_KG);
+  const conforme = faltam === 0;
+  return {
+    ...c,
+    bitolaTxt: bitolaTxt(c.bitola),
+    estado: conforme ? "verde" : "amarelo",
+    titulo: conforme
+      ? `CONFORME · ${c.contado} barras na foto, ${c.nota} na nota`
+      : `ATENÇÃO · faltam ${faltam} barras (${fmt((faltam / c.nota) * 100, 1)}%)`,
+    texto: conforme
+      ? "Quantidade e bitola batem com o pedido e a nota fiscal."
+      : `A nota cobra ${c.nota}. Cerca de R$ ${fmt(valor)} pagos sem entrega. Decide a engenharia.`,
+  };
+});
+const ultimo = dados[dados.length - 1];
+---
+<figure data-video-analise class="relative">
+  <div class="overflow-hidden rounded-2xl border-2 border-black bg-black shadow-[8px_8px_0_#000]">
+    <!-- barra superior do "player" -->
+    <div class="flex items-center justify-between gap-3 border-b border-white/10 bg-noite px-3 py-2">
+      <p class="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-300">
+        <span class="relative flex h-2.5 w-2.5" aria-hidden="true">
+          <span class="absolute inline-flex h-full w-full rounded-full bg-aco opacity-60 motion-safe:animate-ping"></span>
+          <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-aco"></span>
+        </span>
+        IA lendo a carga
+        <span data-video-clipe class="text-slate-500">· foto {dados.length} de {dados.length}</span>
+      </p>
+      <button
+        type="button"
+        data-video-botao
+        hidden
+        class="rounded-md border border-white/25 px-2 py-0.5 text-[11px] font-bold text-slate-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white"
+      >
+        Pausar
+      </button>
+    </div>
+
+    <!-- palco: fotos reais com as marcações -->
+    <div class="relative aspect-[4/3] bg-black">
+      {dados.map((c, i) => (
+        <div
+          data-video-cena
+          data-pedido={c.pedido}
+          data-nota={c.nota}
+          data-contado={c.contado}
+          data-bitola={c.bitolaTxt}
+          data-estado={c.estado}
+          data-titulo={c.titulo}
+          data-texto={c.texto}
+          class:list={["absolute inset-0", i === dados.length - 1 ? "" : "invisible opacity-0"]}
+        >
+          <img
+            src={`${c.img}-960.webp`}
+            srcset={`${c.img}-640.webp 640w, ${c.img}-960.webp 960w`}
+            sizes="(min-width: 1024px) 480px, 100vw"
+            width="960"
+            height="720"
+            alt={`Foto da ponta de um feixe de vergalhão com ${c.contado} barras, cada ponta marcada com uma caixa verde.`}
+            loading={i === dados.length - 1 ? "eager" : "lazy"}
+            decoding="async"
+            class="absolute inset-0 h-full w-full object-cover"
+          />
+          <svg viewBox="0 0 960 720" class="absolute inset-0 h-full w-full" aria-hidden="true">
+            <g fill="rgba(34,197,94,0.12)" stroke="#22c55e" stroke-width="3">
+              {c.caixas.map(([x, y, w, h]) => (
+                <rect data-video-caixa x={x} y={y} width={w} height={h} rx="3" />
+              ))}
+            </g>
+          </svg>
+        </div>
+      ))}
+
+      <!-- varredura -->
+      <div data-video-varredura class="pointer-events-none absolute inset-y-0 left-0 w-1/4 opacity-0" aria-hidden="true">
+        <div class="absolute inset-0 bg-gradient-to-r from-transparent via-aco/10 to-aco/40"></div>
+        <div class="absolute inset-y-0 right-0 w-0.5 bg-[#ffd2b3] shadow-[0_0_18px_4px_rgba(255,106,19,0.8)]"></div>
+      </div>
+
+      <!-- informações sobre a foto -->
+      <div class="pointer-events-none absolute inset-x-2 top-2 flex items-start justify-between gap-2 sm:inset-x-3 sm:top-3">
+        <p data-video-status class="rounded-md bg-black/75 px-2 py-1 text-[10px] font-bold text-slate-100 sm:text-xs">
+          Comparado com pedido e nota
+        </p>
+        <p class="rounded-md bg-black/75 px-2.5 py-1 text-right leading-tight">
+          <span class="block text-[9px] font-bold uppercase tracking-wider text-slate-400 sm:text-[10px]">Barras contadas</span>
+          <span data-video-contador class="num block text-2xl font-black text-white sm:text-3xl">{ultimo.contado}</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- comparação: pedido × nota × conferido -->
+    <div class="border-t-2 border-black bg-white p-3 text-slate-900 sm:p-4">
+      <div class="grid grid-cols-[auto_repeat(3,minmax(0,1fr))] items-center gap-x-2 gap-y-1.5 text-center text-sm">
+        <span></span>
+        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 sm:text-[11px]">Pedido</span>
+        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 sm:text-[11px]">Nota fiscal</span>
+        <span class="text-[10px] font-extrabold uppercase tracking-wider text-aco-escuro sm:text-[11px]">Conferido</span>
+
+        <span class="pr-1 text-left text-xs font-bold text-slate-600 sm:text-sm">Quantidade</span>
+        <span data-video-pedido class="num rounded-md bg-slate-100 py-1 font-extrabold">{ultimo.pedido}</span>
+        <span data-video-nota class="num rounded-md bg-slate-100 py-1 font-extrabold">{ultimo.nota}</span>
+        <span data-video-celula="qtd" data-cor={ultimo.estado} class="celula num rounded-md border-2 py-0.5 font-black">{ultimo.contado}</span>
+
+        <span class="pr-1 text-left text-xs font-bold text-slate-600 sm:text-sm">Bitola</span>
+        <span data-video-bitola class="num rounded-md bg-slate-100 py-1 font-extrabold">{ultimo.bitolaTxt}</span>
+        <span data-video-bitola class="num rounded-md bg-slate-100 py-1 font-extrabold">{ultimo.bitolaTxt}</span>
+        <span data-video-celula="bitola" data-cor="verde" class="celula num rounded-md border-2 py-0.5 font-black">igual ✓</span>
+      </div>
+
+      <div data-video-veredito data-estado={ultimo.estado} class="veredito mt-3 min-h-[4.75rem] rounded-lg border-2 border-black px-3 py-2 sm:min-h-[4.25rem]">
+        <p data-video-titulo class="text-sm font-black sm:text-base">{ultimo.titulo}</p>
+        <p data-video-texto class="text-xs font-semibold sm:text-sm">{ultimo.texto}</p>
+      </div>
+    </div>
+
+    <!-- progresso do "vídeo" -->
+    <div class="h-1 bg-noite" aria-hidden="true">
+      <div data-video-progresso class="h-full origin-left bg-aco"></div>
+    </div>
+  </div>
+  <figcaption class="mx-auto mt-4 max-w-md text-center text-[11px] font-semibold leading-relaxed text-slate-400">
+    Fotos reais de feixes (conjunto público MACO, CC BY 4.0, obras na China). Nessas fotos, o detector
+    do SteelSpy, em validação, contou o número exato de barras; pedido e nota são simulados. Em obra,
+    a contagem sempre passa pela confirmação de quem recebe.
+  </figcaption>
+</figure>
+
+<style>
+  .celula[data-cor="verde"] { border-color: var(--color-verde); background: rgb(22 163 74 / 0.15); }
+  .celula[data-cor="amarelo"] { border-color: var(--color-amarelo); background: rgb(234 179 8 / 0.25); }
+  .celula[data-cor="pendente"] { border-color: #cbd5e1; background: #f1f5f9; color: #94a3b8; }
+  .veredito[data-estado="verde"] { background: var(--color-verde); color: #fff; }
+  .veredito[data-estado="amarelo"] { background: var(--color-amarelo); color: #111; }
+</style>

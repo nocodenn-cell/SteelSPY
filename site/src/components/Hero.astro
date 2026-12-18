@@ -1,0 +1,62 @@
+---
+import IconeChat from "./IconeChat.astro";
+import AnaliseIA from "./AnaliseIA.astro";
+import { linkWhatsApp } from "../config";
+---
+<header class="sticky top-0 z-40 bg-noite/90 backdrop-blur border-b-2 border-black">
+  <div class="mx-auto max-w-6xl flex items-center justify-between gap-3 px-4 py-3">
+    <a href="#topo" class="flex items-center gap-2 font-black text-lg tracking-tight">
+      <img src="/favicon.svg" alt="" class="w-7 h-7" width="28" height="28" />
+      SteelSpy
+    </a>
+    <nav class="hidden lg:flex items-center gap-6 text-sm font-bold text-slate-300" aria-label="Seções">
+      <a href="#problema" class="hover:text-white">O problema</a>
+      <a href="#como-funciona" class="hover:text-white">Como funciona</a>
+      <a href="#ia" class="hover:text-white">Inteligência artificial</a>
+      <a href="#auditoria" class="hover:text-white">Auditoria</a>
+      <a href="#simulador" class="hover:text-white">Simulador</a>
+    </nav>
+    <a href={linkWhatsApp()} target="_blank" rel="noopener" class="btn btn-primario !min-h-0 !py-2 !px-3 text-sm">
+      <IconeChat classe="w-4 h-4" />
+      <span class="sm:hidden">Demonstração</span>
+      <span class="hidden sm:inline">Agendar demonstração</span>
+    </a>
+  </div>
+</header>
+
+<section id="topo" data-hero class="malha relative overflow-hidden">
+  <div class="mx-auto max-w-6xl px-4 pt-10 pb-16 md:pt-16 md:pb-24 grid gap-12 lg:grid-cols-[1.15fr_1fr] lg:items-center">
+    <div>
+      <p data-hero-item class="inline-block rounded-full border-2 border-aco/60 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-aco">
+        Controle de recebimento e auditoria de materiais
+      </p>
+      <h1 data-hero-item class="mt-4 text-[2.3rem] leading-[1.05] sm:text-5xl lg:text-[3.6rem] font-black tracking-tight">
+        Sua obra recebe materiais. O SteelSpy verifica se recebeu <span class="text-aco">exatamente o que comprou</span>.
+      </h1>
+      <p data-hero-item class="mt-5 text-lg text-slate-300 max-w-xl">
+        Confira quantidade, especificação e peso do material que chega, compare com o pedido de compra e
+        a nota fiscal e identifique divergências <strong class="text-white">antes de confirmar a entrega</strong>.
+      </p>
+      <div data-hero-item class="mt-7 flex flex-col sm:flex-row gap-3">
+        <a href={linkWhatsApp()} target="_blank" rel="noopener" class="btn btn-primario text-lg">
+          <IconeChat />
+          Agendar demonstração
+        </a>
+        <a href="#como-funciona" class="btn btn-secundario text-slate-200">
+          Conhecer como funciona
+          <span aria-hidden="true">↓</span>
+        </a>
+      </div>
+      <ul data-hero-item class="mt-8 grid gap-2 text-sm font-semibold text-slate-300 sm:flex sm:flex-wrap sm:gap-x-6 sm:gap-y-2">
+        <li class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-aco" aria-hidden="true"></span>Pedido × nota × recebido</li>
+        <li class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-aco" aria-hidden="true"></span>Fotos como evidência</li>
+        <li class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-aco" aria-hidden="true"></span>Decisão com nome e horário</li>
+      </ul>
+    </div>
+
+    <div data-hero-item class="relative text-slate-300">
+      <div class="absolute inset-x-6 top-10 bottom-16 rounded-full bg-aco/20 blur-3xl" aria-hidden="true"></div>
+      <div class="relative"><AnaliseIA /></div>
+    </div>
+  </div>
+</section>
