@@ -1,0 +1,93 @@
+---
+const passos = [
+  {
+    titulo: "O caminhão chega",
+    texto: "Quem recebe abre o SteelSpy no celular, na própria obra, e escolhe o pedido que está sendo entregue. Não precisa instalar aplicativo.",
+    icone: "M3 16V7h11v9M14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm10 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
+    tela: { rotulo: "Recebimento", linha1: "Pedido PC-2291", linha2: "Aço CA-50 · 3 linhas" },
+  },
+  {
+    titulo: "Fotos e documentação",
+    texto: "O responsável fotografa a carga e a nota fiscal e registra a contagem. Cada foto fica guardada com data, hora e um código de verificação (hash) que denuncia qualquer troca do arquivo.",
+    icone: "M4 8h3l2-3h6l2 3h3v11H4V8Zm8 9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z",
+    tela: { rotulo: "Evidências", linha1: "3 fotos anexadas", linha2: "carga, nota e etiqueta" },
+  },
+  {
+    titulo: "A análise",
+    texto: "O sistema busca a NF-e pela chave de acesso e compara nota, pedido e contagem: quantidade, bitola, marca e peso faturado. A contagem por foto com IA está em validação.",
+    icone: "M9 3h6M12 3v3M5 9h14v10H5V9Zm4 4h.01M15 13h.01M9 16h6",
+    tela: { rotulo: "Análise", linha1: "3 linhas comparadas", linha2: "pedido × nota × recebido" },
+  },
+  {
+    titulo: "O resultado da conferência",
+    texto: "Cada linha aparece como conforme, atenção ou divergente, com o motivo. O que o sistema não resolve vai para a decisão de uma pessoa.",
+    icone: "M9 2h6v20H9V2Zm3 4h.01M12 12h.01M12 18h.01",
+    tela: { rotulo: "Resultado", linha1: "ATENÇÃO", linha2: "2 linhas para decisão" },
+  },
+  {
+    titulo: "Relatório e evidências",
+    texto: "Laudo e dossiê em PDF reúnem notas, contagens, decisões e a prova fotográfica. A obra recebe o aviso no WhatsApp e tudo fica disponível para consulta.",
+    icone: "M7 3h7l5 5v13H7V3Zm7 0v5h5M10 13h6M10 17h6",
+    tela: { rotulo: "Relatório", linha1: "dossiê do pedido", linha2: "PDF com evidências e trilha" },
+  },
+];
+---
+<section id="fluxo" class="malha scroll-mt-16">
+  <div class="mx-auto max-w-6xl px-4 py-16 md:py-24">
+    <p data-revelar class="text-xs font-extrabold uppercase tracking-wider text-aco">Fluxo operacional</p>
+    <h2 data-revelar class="mt-3 max-w-2xl text-3xl sm:text-4xl font-black tracking-tight leading-tight">
+      Do caminhão no portão ao relatório da conferência, em cinco etapas.
+    </h2>
+
+    <div class="mt-12 grid gap-12 lg:grid-cols-[1fr_minmax(0,22rem)]">
+      <!-- Linha do tempo: no celular é a única visualização -->
+      <div data-fluxo-lista class="relative pl-10">
+        <div class="absolute left-[0.9rem] top-2 bottom-2 w-1 rounded bg-slate-800" aria-hidden="true">
+          <div data-linha-progresso class="h-full w-full origin-top rounded bg-aco"></div>
+        </div>
+        <ol class="grid gap-6">
+        {passos.map((p, i) => (
+          <li data-passo data-revelar class="relative rounded-2xl border-2 border-slate-700 bg-slate-900/80 p-5">
+            <span class="absolute -left-10 top-5 grid h-8 w-8 place-items-center rounded-full border-2 border-black bg-aco text-sm font-black text-black">
+              {i + 1}
+            </span>
+            <div class="flex items-start gap-4">
+              <svg class="h-8 w-8 shrink-0 text-aco" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d={p.icone} />
+              </svg>
+              <div>
+                <h3 class="text-xl font-black">{p.titulo}</h3>
+                <p class="mt-1 text-slate-300">{p.texto}</p>
+              </div>
+            </div>
+            <template data-tela-conteudo>
+              <p class="text-[0.7rem] font-extrabold uppercase tracking-wider text-aco">{p.tela.rotulo}</p>
+              <svg class="mx-auto my-6 h-20 w-20 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d={p.icone} />
+              </svg>
+              <p class="text-2xl font-black">{p.tela.linha1}</p>
+              <p class="mt-1 text-slate-400">{p.tela.linha2}</p>
+              <p class="mt-6 text-xs font-bold text-slate-500">Passo {i + 1} de {passos.length}</p>
+            </template>
+          </li>
+        ))}
+        </ol>
+      </div>
+
+      <!-- Celular "grudado" (sticky em CSS) que mostra o passo ativo: só no desktop -->
+      <div class="hidden lg:block">
+        <div class="sticky top-28">
+          <div class="mx-auto w-[18rem] rounded-[2.5rem] border-[6px] border-black bg-slate-950 p-3 shadow-[8px_8px_0_#000]">
+            <div class="mx-auto mb-3 h-1.5 w-16 rounded-full bg-slate-700"></div>
+            <div data-tela class="min-h-[24rem] rounded-[1.75rem] bg-slate-900 p-6 text-center" aria-live="polite">
+              <p class="text-[0.7rem] font-extrabold uppercase tracking-wider text-aco">Recebimento</p>
+              <p class="mt-24 text-2xl font-black">Role para ver</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

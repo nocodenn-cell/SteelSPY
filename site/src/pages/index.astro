@@ -1,0 +1,29 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Hero from "../components/Hero.astro";
+import Problema from "../components/Problema.astro";
+import Solucao from "../components/Solucao.astro";
+import ContagemIA from "../components/ContagemIA.astro";
+import Fluxo from "../components/Fluxo.astro";
+import Auditoria from "../components/Auditoria.astro";
+import Roi from "../components/Roi.astro";
+import Final from "../components/Final.astro";
+---
+<Layout
+  titulo="SteelSpy · Controle de recebimento e auditoria de materiais para construção civil"
+  descricao="O SteelSpy compara pedido de compra, nota fiscal e material recebido na obra, aponta divergências de quantidade, especificação e peso e guarda as evidências de cada conferência."
+>
+  <Hero />
+  <main>
+    <Problema />
+    <Solucao />
+    <ContagemIA />
+    <Fluxo />
+    <Auditoria />
+    <Roi />
+  </main>
+  <Final />
+  <script>
+    import "../scripts/animacoes";
+  </script>
+</Layout>

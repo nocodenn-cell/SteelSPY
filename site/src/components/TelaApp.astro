@@ -1,0 +1,38 @@
+---
+// Captura real de uma tela do aplicativo SteelSpy dentro de uma moldura de celular.
+// As capturas usam dados de demonstração: a legenda diz isso sempre.
+interface Props {
+  src: string;
+  alt: string;
+  legenda?: string;
+  prioridade?: boolean; // true só para a imagem do topo da página
+  scan?: boolean; // linha de análise passando sobre a tela (hero)
+  classe?: string;
+}
+const { src, alt, legenda, prioridade = false, scan = false, classe = "" } = Astro.props;
+---
+<figure class={`mx-auto w-full max-w-[19rem] ${classe}`}>
+  <div class="relative rounded-[2.4rem] border-[6px] border-black bg-black p-2 shadow-[8px_8px_0_#000]">
+    <div class="relative overflow-hidden rounded-[1.9rem] bg-white">
+      <img
+        src={src}
+        alt={alt}
+        width="585"
+        height="1266"
+        class="block h-auto w-full"
+        loading={prioridade ? "eager" : "lazy"}
+        fetchpriority={prioridade ? "high" : "auto"}
+        decoding="async"
+      />
+      {scan && (
+        <div data-scan-tela class="pointer-events-none absolute inset-0 opacity-0" aria-hidden="true">
+          <div class="h-[3px] bg-aco shadow-[0_0_16px_5px_rgba(255,106,19,0.45)]"></div>
+          <div class="h-14 -mt-14 bg-gradient-to-t from-aco/20 to-transparent"></div>
+        </div>
+      )}
+    </div>
+  </div>
+  {legenda && (
+    <figcaption class="mt-4 text-center text-xs font-semibold leading-snug opacity-75">{legenda}</figcaption>
+  )}
+</figure>
